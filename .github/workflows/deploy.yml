@@ -39,3 +39,6 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          # перший деплой нового сайту інколи довго «синхронізується» — чекаємо до 20 хв замість 10
+          timeout: 1200000
