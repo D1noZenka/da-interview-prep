@@ -1,72 +1,75 @@
-# DA: підготовка до технічної співбесіди
+# DA: Technical Interview Prep
 
-SPA з питаннями для технічної співбесіди Data Analyst: каталог-акордеон за категоріями, пошук, фільтри, відмітки «вивчено», режим тренування і статистика.
+A single-page app with questions for a Data Analyst technical interview: an accordion catalog grouped by category, search, filters, "learned" marks, a training mode and statistics.
 
-Стек: Vite + TypeScript (без фреймворку), markdown-it, KaTeX, highlight.js, Mermaid (вантажиться лише за потреби).
+Question content is in Ukrainian; the project is set up so other languages can be added later.
 
-## Запуск
+Stack: Vite + TypeScript (no framework), markdown-it, KaTeX, highlight.js, Mermaid (loaded only when a diagram is on the page).
+
+## Getting started
 
 ```bash
 npm install
 npm run dev      # http://localhost:5173
-npm run build    # збірка в dist/
+npm run build    # production build into dist/
+npm run preview  # serve the production build locally
 ```
 
-## Структура
+## Project structure
 
 ```
-content/uk/*.md      — питання: один файл на категорію
-public/images/       — картинки для відповідей (посилання: images/назва.svg)
-src/i18n/uk.ts       — тексти інтерфейсу
-src/content/         — парсер Markdown і завантаження контенту
-src/views/           — сторінки: каталог, тренування, статистика
+content/uk/*.md      — questions: one file per category
+public/images/       — images used in answers (link as images/name.svg)
+src/i18n/uk.ts       — UI strings
+src/content/         — Markdown parser and content loading
+src/views/           — pages: catalog, training, statistics
 ```
 
-## Формат файлу категорії
+## Category file format
 
 ```markdown
 ---
-category: sql          # ID категорії
-title: SQL             # назва в інтерфейсі
-order: 2               # порядок у меню
-includeTag: metrics    # (необов'язково) показувати тут питання з інших категорій із цим тегом
+category: sql          # category ID
+title: SQL             # name shown in the UI
+order: 2               # position in the menu
+includeTag: metrics    # (optional) also show questions from other categories that have this tag
 ---
 
 ---
-id: sql-05             # стабільний ID, не змінювати після публікації (на ньому тримається прогрес)
-num: 5                 # номер у файлі курсу (для додаткових питань не вказується)
+id: sql-05             # stable ID — do not change once published (progress is stored by it)
+num: 5                 # number in the course file (omit for extra questions)
 level: medium          # low | medium | high
 source: course         # course | extra
 tags: [sql]
 ---
-## Текст питання (дослівно, як у файлі курсу)
+## Question text (verbatim, as in the course file)
 
-> **Коротко:** відповідь на 30–60 секунд.
+> **Коротко:** a 30–60 second answer.
 
 ### Детальніше
 ...
 ```
 
-Правила:
+Rules:
 
-- Блок метаданих — лише рядки `ключ: значення` між двома `---`. Для горизонтальної лінії у відповіді використовуйте `***`.
-- Формули: `$...$` усередині тексту, `$$...$$` окремим блоком. Знак долара в тексті краще не писати (використовуйте USD).
-- Код: ` ```sql `, ` ```python `, ` ```sheets `, ` ```dax `. Результат виконання: ` ```output `.
-- Діаграми: ` ```mermaid `.
-- Картинки: `<figure><img src="images/file.svg" alt="..."><figcaption>...</figcaption></figure>`.
+- A metadata block contains only `key: value` lines between two `---` lines. Use `***` for a horizontal rule inside an answer.
+- Math: `$...$` inline, `$$...$$` as a block. Avoid a bare dollar sign in prose (write USD instead).
+- Code: ` ```sql `, ` ```python `, ` ```sheets `, ` ```dax `. Program output: ` ```output `.
+- Diagrams: ` ```mermaid `.
+- Images: `<figure><img src="images/file.svg" alt="..."><figcaption>...</figcaption></figure>`.
 
-## Переклад (на майбутнє)
+## Translations (planned)
 
-Контент іншою мовою — `content/en/*.md` з тими самими `id`, словник інтерфейсу — `src/i18n/en.ts`. Перемикач мови — у `src/i18n/index.ts`.
+Content in another language goes to `content/en/*.md` with the same `id`s; UI strings go to `src/i18n/en.ts`. The active language is set in `src/i18n/index.ts`.
 
-## Деплой на GitHub Pages
+## Deploying to GitHub Pages
 
-1. Створити репозиторій на GitHub і запушити код у гілку `main`.
-2. У репозиторії: **Settings → Pages → Source: GitHub Actions**.
-3. Кожен пуш у `main` запускає `.github/workflows/deploy.yml`, який збирає і публікує сайт.
+1. Push the code to the `main` branch on GitHub.
+2. In the repository: **Settings → Pages → Source: GitHub Actions**.
+3. Every push to `main` runs `.github/workflows/deploy.yml`, which builds and publishes the site. You can also start it manually from the **Actions** tab (**Run workflow**).
 
-`base: './'` у `vite.config.ts` і hash-роутинг (`#/c/sql`) означають, що назва репозиторію не важлива і оновлення сторінки не дає 404.
+Thanks to `base: './'` in `vite.config.ts` and hash routing (`#/c/sql`), the repository name doesn't matter and reloading a page never returns a 404.
 
-## Дані користувача
+## User data
 
-Прогрес і історія тренувань зберігаються в `localStorage` браузера (ключі `daprep.*`). На сторінці «Статистика» є експорт/імпорт у JSON.
+Progress and training history are stored in the browser's `localStorage` (keys `daprep.*`). The Statistics page has JSON export/import to move data between devices.
