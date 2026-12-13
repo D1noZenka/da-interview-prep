@@ -2,6 +2,7 @@ import { categories, categoryQuestions } from '../content';
 import { t } from '../i18n';
 import { getLearned, setPrefs } from '../store';
 import { esc } from '../util';
+import { rerenderDiagrams } from '../markdown';
 
 export function renderShell(root: HTMLElement): { view: HTMLElement; search: HTMLInputElement } {
   root.innerHTML = `
@@ -30,6 +31,7 @@ export function renderShell(root: HTMLElement): { view: HTMLElement; search: HTM
     const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
     document.documentElement.dataset.theme = next;
     setPrefs({ theme: next });
+    void rerenderDiagrams();
   });
 
   refreshSidebar();

@@ -14,7 +14,7 @@ hljs.registerLanguage('excel', excel);
 hljs.registerLanguage('json', json);
 hljs.registerLanguage('plaintext', plaintext);
 // Формули Sheets і DAX — підсвічуємо як Excel-формули (найближче, що є в highlight.js).
-hljs.registerAliases(['sheets', 'formula', 'dax', 'm'], { languageName: 'excel' });
+hljs.registerAliases(['sheets', 'formula', 'dax', 'm', 'tableau'], { languageName: 'excel' });
 hljs.registerAliases(['py'], { languageName: 'python' });
 hljs.registerAliases(['output', 'text'], { languageName: 'plaintext' });
 
@@ -42,7 +42,8 @@ md.renderer.rules.fence = (tokens, idx, options, env, self) => {
   const token = tokens[idx];
   const lang = token.info.trim().split(/\s+/)[0];
   if (lang === 'mermaid') {
-    return `<pre class="mermaid">${escapeHtml(token.content)}</pre>`;
+    const src = escapeHtml(token.content).replace(/"/g, '&quot;');
+    return `<pre class="mermaid" data-src="${src}">${escapeHtml(token.content)}</pre>`;
   }
   const html = defaultFence(tokens, idx, options, env, self);
   if (lang === 'output') return `<div class="code-output"><div class="code-output-label">Результат</div>${html}</div>`;
@@ -77,17 +78,37 @@ export function renderInline(src: string): string {
 
 let mermaidPromise: Promise<typeof import('mermaid').default> | null = null;
 
-/** Рендерить діаграми Mermaid усередині елемента (бібліотека вантажиться лише за потреби). */
-export async function enhance(root: HTMLElement): Promise<void> {
-  const nodes = root.querySelectorAll<HTMLElement>('pre.mermaid:not([data-processed])');
-  if (!nodes.length) return;
+function loadMermaid() {
   if (!mermaidPromise) {
     mermaidPromise = import('mermaid').then((m) => {
-      const dark = document.documentElement.dataset.theme === 'dark';
-      m.default.initialize({ startOnLoad: false, theme: dark ? 'dark' : 'neutral', fontFamily: 'system-ui, -apple-system, Segoe UI, Roboto, sans-serif' });
+      m.default.initialize({
+        startOnLoad: false,
+        theme: document.documentElement.dataset.theme === 'dark' ? 'dark' : 'neutral',
+        fontFamily: 'system-ui, -apple-system, Segoe UI, Roboto, sans-serif',
+      });
       return m.default;
     });
   }
-  const mermaid = await mermaidPromise;
+  return mermaidPromise;
+}
+
+/** Рендерить діаграми Mermaid усередині елемента (бібліотека вантажиться лише за потреби). */
+export async function enhance(root: ParentNode): Promise<void> {
+  const nodes = root.querySelectorAll<HTMLElement>('pre.mermaid:not([data-processed])');
+  if (!nodes.length) return;
+  const mermaid = await loadMermaid();
   await mermaid.run({ nodes: [...nodes] });
+}
+
+/** Після зміни теми перемальовує вже показані діаграми в нових кольорах. */
+export async function rerenderDiagrams(): Promise<void> {
+  if (!mermaidPromise) return;
+  const mermaid = await mermaidPromise;
+  mermaid.initialize({ theme: document.documentElement.dataset.theme === 'dark' ? 'dark' : 'neutral' });
+  const done = document.querySelectorAll<HTMLElement>('pre.mermaid[data-processed]');
+  done.forEach((n) => {
+    n.removeAttribute('data-processed');
+    n.textContent = n.dataset.src ?? '';
+  });
+  if (done.length) await mermaid.run({ nodes: [...done] });
 }

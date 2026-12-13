@@ -115,5 +115,7 @@ export function parseCategoryFile(text: string, fileName: string): Category {
     };
     category.own.push(q);
   }
+  // Питання з курсу — за номером із файлу, додаткові — після них у порядку файлу.
+  category.own.sort((a, b) => (a.num ?? Infinity) - (b.num ?? Infinity));
   return category;
 }
